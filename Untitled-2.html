@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hashim’s Cookie Empire</title>
+<style>
+body {
+text-align:center;
+font-family:sans-serif;
+background:#1b1b1b;
+color:white;
+}
+h1 { font-size:40px; margin:10px; }
+img {
+width:200px;
+cursor:pointer;
+border-radius:50%;
+box-shadow:0 0 20px gold;
+transition:transform 0.1s;
+}
+img:active { transform:scale(0.95); }
+#shop {
+margin-top:20px;
+background:#2a2a2a;
+padding:15px;
+border-radius:10px;
+width:300px;
+margin:auto;
+}
+button {
+padding:10px 15px;
+margin:5px;
+font-size:16px;
+cursor:pointer;
+border:none;
+border-radius:5px;
+background:gold;
+color:black;
+font-weight:bold;
+}
+button:disabled { background:gray; cursor:not-allowed; }
+#goldenCookie {
+position: absolute;
+width:100px;
+display:none;
+cursor:pointer;
+border-radius:50%;
+box-shadow:0 0 15px #ff0;
+}
+</style>
+</head>
+<body>
+<h1 id="score">0</h1>
+<img src="https://upload.wikimedia.org/wikipedia/commons/7/70/Chocolate_chip_cookie.png" id="cookie" alt="Cookie">
+
+<div id="shop">
+<h2>Shop</h2>
+<button id="upgradeClick">Upgrade Click (Cost: 10)</button><br>
+<button id="autoClick">Auto Baker (Cost: 50)</button><br>
+<button id="superClick">Super Click (Cost: 200)</button>
+</div>
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/7/70/Chocolate_chip_cookie.png" id="goldenCookie" alt="Golden Cookie">
+
+<script>
+// Game state
+let score = parseInt(localStorage.getItem("score")) || 0;
+let clickValue = parseInt(localStorage.getItem("clickValue")) || 1;
+let autoClicks = parseInt(localStorage.getItem("autoClicks")) || 0;
+let upgradeCost = parseInt(localStorage.getItem("upgradeCost")) || 10;
+let autoCost = parseInt(localStorage.getItem("autoCost")) || 50;
+let superCost = parseInt(localStorage.getItem("superCost")) || 200;
+
+const scoreEl = document.getElementById("score");
+const upgradeClickBtn = document.getElementById("upgradeClick");
+const autoClickBtn = document.getElementById("autoClick");
+const superClickBtn = document.getElementById("superClick");
+const goldenCookie = document.getElementById("goldenCookie");
+
+// Sounds
+const clickSound = new Audio("https://freesound.org/data/previews/341/341695_6262526-lq.mp3");
+const shopSound = new Audio("https://freesound.org/data/previews/146/146725_2615117-lq.mp3");
+const goldenSound = new Audio("https://freesound.org/data/previews/341/341695_6262526-lq.mp3");
+
+function updateDisplay() {
+scoreEl.textContent = score;
+upgradeClickBtn.textContent = `Upgrade Click (Cost: ${upgradeCost})`;
+autoClickBtn.textContent = `Auto Baker (Cost: ${autoCost})`;
+superClickBtn.textContent = `Super Click (Cost: ${superCost})`;
+localStorage.setItem("score", score);
+localStorage.setItem("clickValue", clickValue);
+localStorage.setItem("autoClicks", autoClicks);
+localStorage.setItem("upgradeCost", upgradeCost);
+localStorage.setItem("autoCost", autoCost);
+localStorage.setItem("superCost", superCost);
+}
+
+// Cookie click
+document.getElementById("cookie").onclick = () => {
+score += clickValue;
+clickSound.currentTime = 0;
+clickSound.play();
+updateDisplay();
+};
+
+// Upgrade click
+upgradeClickBtn.onclick = () => {
+if (score >= upgradeCost) {
+score -= upgradeCost;
+clickValue++;
+upgradeCost = Math.floor(upgradeCost * 1.5);
+shopSound.currentTime = 0;
+shopSound.play();
+updateDisplay();
+}
+};
+
+// Auto baker
+autoClickBtn.onclick = () => {
+if (score >= autoCost) {
+score -= autoCost;
+autoClicks++;
+autoCost = Math.floor(autoCost * 1.6);
+shopSound.currentTime = 0;
+shopSound.play();
+updateDisplay();
+}
+};
+
+// Super click
+superClickBtn.onclick = () => {
+if (score >= superCost) {
+score -= superCost;
+clickValue *= 2;
+superCost = Math.floor(superCost * 2);
+shopSound.currentTime = 0;
+shopSound.play();
+updateDisplay();
+}
+};
+
+// Auto clicks every second
+setInterval(() => {
+if (autoClicks > 0) {
+score += autoClicks;
+updateDisplay();
+}
+}, 1000);
+
+// Golden cookie logic
+function spawnGoldenCookie() {
+goldenCookie.style.display = "block";
+goldenCookie.style.left = Math.random() * (window.innerWidth - 100) + "px";
+goldenCookie.style.top = Math.random() * (window.innerHeight - 100) + "px";
+setTimeout(() => goldenCookie.style.display = "none", 5000);
+}
+
+goldenCookie.onclick = () => {
+score += 100;
+goldenSound.currentTime = 0;
+goldenSound.play();
+goldenCookie.style.display = "none";
+updateDisplay();
+};
+
+setInterval(() => {
+if (Math.random() < 0.05) spawnGoldenCookie();
+}, 3000);
+
+updateDisplay();
+</script>
+</body>
+</html>
